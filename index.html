@@ -2,113 +2,316 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jadwal Tutup Portal Dinamis</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jadwal Tutup Portal Jl Batas 1</title>
     <style>
-        body { 
-            font-family: Arial, sans-serif; 
-            max-width: 800px; 
-            margin: 20px auto; 
-            padding: 0 15px; 
-            text-align: center; 
-            background-color: #f9f9f9;
-            color: #333;
+        :root {
+            --krem: #f5f5dc;
+            --kertas: #fffef6;
+            --cokelat: #6a402d;
+            --garis: #cfc6a8;
+            --teks: #2b211b;
+            --redup: #6b5d50;
+            --sorot: #ffd75e;
         }
-        h1 { margin-bottom: 5px; color: #222; }
-        .subtitle { color: #666; margin-bottom: 30px; }
-        .jadwal-container { 
-            background: #fff;
-            padding: 20px;
-            margin-bottom: 30px; 
-            border: 1px solid #e0e0e0; 
+        * { box-sizing: border-box; }
+        body {
+            margin: 0 auto;
+            max-width: 720px;
+            padding: 8px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--krem);
+            color: var(--teks);
+        }
+        h1, h2, p { margin: 0; }
+        section {
+            background: var(--kertas);
+            border: 1px solid var(--garis);
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+            margin-bottom: 12px;
         }
-        img { 
-            max-width: 100%; 
-            height: auto; 
-            border: 1px solid #ddd; 
-            border-radius: 6px; 
-            margin-top: 15px;
+
+        /* Kartu giliran malam ini */
+        .kepala { background: var(--cokelat); color: #fff; padding: 12px 16px; font-size: 18px; }
+        .malam-ini { padding: 18px 16px; }
+        .malam-ini .nama { font-size: 40px; font-weight: bold; line-height: 1.15; margin-top: 4px; }
+        .berikutnya { list-style: none; margin: 0; padding: 0 16px 10px; }
+        .berikutnya li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 0;
+            border-top: 1px solid var(--garis);
         }
-        .badge {
-            background-color: #007bff;
-            color: white;
-            padding: 4px 10px;
-            font-size: 0.4em;
-            vertical-align: middle;
-            border-radius: 12px;
-            margin-left: 10px;
-            display: inline-block;
+
+        /* Pilihan nama */
+        .pilih { display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; }
+        select, button {
+            font: inherit;
+            color: var(--teks);
+            background: var(--kertas);
+            border: 1px solid var(--cokelat);
+            border-radius: 6px;
+            min-height: 44px;
         }
-        .badge.next { background-color: #28a745; }
-        .error-msg { color: #999; font-style: italic; margin: 20px 0; }
+        select { flex: 1; min-width: 0; padding: 0 10px; font-size: 16px; }
+        button { width: 44px; font-size: 22px; cursor: pointer; }
+        .unduh { display: block; width: 100%; margin-bottom: 12px; padding: 0 12px; font-size: 16px; }
+        button:disabled { opacity: .3; cursor: default; }
+        :focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+
+        /* Kalender */
+        .navigasi { display: flex; align-items: center; justify-content: space-between; padding: 8px; text-align: center; }
+        .navigasi h2 { font-size: 20px; }
+        .navigasi p { font-size: 13px; color: var(--redup); }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        th { background: var(--cokelat); color: #fff; font-size: 12px; padding: 7px 0; }
+        td {
+            height: 54px;
+            padding: 5px 0;
+            border: 1px solid var(--garis);
+            text-align: center;
+            vertical-align: top;
+            font-size: clamp(9.5px, 3.1vw, 16px);
+        }
+        td:first-child { border-left: 0; }
+        td:last-child { border-right: 0; }
+        td b { display: block; font-size: 16px; margin-bottom: 3px; }
+        td.minggu b { color: #b3261e; }
+        td.dipilih { background: var(--sorot); }
+        td.hari-ini { background: var(--cokelat); color: #fff; }
+        td.hari-ini b { color: #fff; }
+        td.hari-ini.dipilih { box-shadow: inset 0 0 0 4px var(--sorot); }
+        .keterangan { padding: 10px 12px; font-size: 14px; text-align: center; }
+
+        @media (min-width: 600px) {
+            td { height: 72px; padding-top: 9px; }
+            th { font-size: 14px; }
+        }
     </style>
 </head>
 <body>
 
-    <h1>Jadwal Tutup Portal</h1>
-    <p class="subtitle">Menampilkan jadwal untuk bulan ini dan bulan depan secara otomatis</p>
+    <section>
+        <h1 class="kepala">Jadwal Tutup Portal Jl Batas 1</h1>
+        <div class="malam-ini">
+            <p id="tanggal-ini"></p>
+            <p class="nama" id="nama-ini"></p>
+        </div>
+        <ul class="berikutnya" id="berikutnya"></ul>
+    </section>
 
-    <!-- Kontainer utama tempat gambar akan muncul via JavaScript -->
-    <div id="container-jadwal"></div>
+    <div class="pilih">
+        <label for="warga">Cari giliran</label>
+        <select id="warga"><option value="">Pilih nama</option></select>
+    </div>
+
+    <section>
+        <div class="navigasi">
+            <button type="button" id="sebelum" aria-label="Bulan sebelumnya">&lsaquo;</button>
+            <div>
+                <h2 id="judul-bulan" aria-live="polite"></h2>
+                <p>Tutup Portal Jl Batas 1</p>
+            </div>
+            <button type="button" id="sesudah" aria-label="Bulan berikutnya">&rsaquo;</button>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th><th>Sab</th><th>Min</th></tr>
+            </thead>
+            <tbody id="kalender"></tbody>
+        </table>
+        <p class="keterangan" id="keterangan" aria-live="polite"></p>
+    </section>
+
+    <button type="button" class="unduh" id="unduh"></button>
+
+    <noscript>Aktifkan JavaScript di browser untuk melihat jadwal.</noscript>
 
     <script>
-        // Daftar nama bulan dalam Bahasa Indonesia
-        const namaBulan = [
-            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-        ];
-
-        // Mendapatkan tanggal saat ini
-        const sekarang = new Date();
-        
-        // 1. Parameter untuk Bulan Berjalan (Current Month)
-        const blnIniIndex = sekarang.getMonth(); // 0-11
-        const thnIni = sekarang.getFullYear();
-        
-        // 2. Parameter untuk Bulan Berikutnya (Next Month)
-        // Jika bulan ini Desember (11), bulan depan adalah Januari (0) tahun berikutnya
-        const blnDepanIndex = (blnIniIndex === 11) ? 0 : blnIniIndex + 1;
-        const thnDepan = (blnIniIndex === 11) ? thnIni + 1 : thnIni;
-
-        // Fungsi pembantu untuk menambah angka 0 di depan bulan jika < 10 (misal: 07)
-        function formatDuaDigit(angka) {
-            return String(angka).padStart(2, '0');
-        }
-
-        // Jalur data bulan berjalan dan bulan berikutnya
-        const listJadwal = [
+        /* ===== DATA JADWAL =====
+           Setiap blok berlaku mulai tanggal "mulai" sampai blok berikutnya.
+           Nama pertama bertugas pada tanggal "mulai", lalu bergilir sesuai urutan.
+           Kalau daftar warga berubah: JANGAN ubah blok lama. Tambahkan blok baru
+           di bawahnya, dengan tanggal mulai dan daftar nama yang baru. */
+        const PERIODE = [
             {
-                label: "Bulan Berjalan",
-                badgeClass: "",
-                nama: namaBulan[blnIniIndex] + " " + thnIni,
-                // Menghasilkan nama file seperti: jadwal_2026_07.jpg
-                filename: `jadwal_${thnIni}_${formatDuaDigit(blnIniIndex + 1)}.jpg`
+                mulai: "2026-12-01",
+                nama: ["Hermanu", "Tisna", "Rustandi", "Danov", "Dimas", "Donya", "Ervin",
+                       "Nicko", "Yusuf", "Nurjaya", "Arif K.", "Tedy", "Maman", "Riko"]
             },
             {
-                label: "Bulan Berikutnya",
-                badgeClass: "next",
-                nama: namaBulan[blnDepanIndex] + " " + thnDepan,
-                // Menghasilkan nama file seperti: jadwal_2026_08.jpg
-                filename: `jadwal_${thnDepan}_${formatDuaDigit(blnDepanIndex + 1)}.jpg`
+                mulai: "2027-01-01",
+                nama: ["Danov", "Dimas", "Donya", "Ervin", "Nicko", "Yusuf", "Nurjaya", "Fahmi",
+                       "Arif K.", "Tedy", "Maman", "Riko", "Hermanu", "Tisna", "Rustandi"]
             }
         ];
 
-        const container = document.getElementById('container-jadwal');
+        const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
+                       "Agustus", "September", "Oktober", "November", "Desember"];
+        const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
-        // Render gambar ke HTML secara dinamis
-        listJadwal.forEach(jadwal => {
-            const div = document.createElement('div');
-            div.className = 'jadwal-container';
+        // Tanggal dihitung sebagai nomor hari agar tidak terpengaruh zona waktu.
+        const nomorHari = (thn, bln, tgl) => Date.UTC(thn, bln, tgl) / 86400000;
+        const blok = PERIODE.map(p => ({ awal: Date.parse(p.mulai) / 86400000, nama: p.nama }));
 
-            div.innerHTML = `
-                <h2>${jadwal.nama} <span class="badge ${jadwal.badgeClass}">${jadwal.label}</span></h2>
-                <img src="${jadwal.filename}" alt="Jadwal ${jadwal.nama}" onerror="this.onerror=null; this.parentElement.innerHTML+='<p class=\'error-msg\'>File gambar <strong>${jadwal.filename}</strong> belum diupload di repository.</p>'; this.remove();">
-            `;
-            
-            container.appendChild(div);
-        });
+        function petugas(hari) {
+            const p = blok.filter(b => b.awal <= hari).pop();
+            return p ? p.nama[(hari - p.awal) % p.nama.length] : "";
+        }
+
+        function tulisTanggal(hari) {
+            const d = new Date(hari * 86400000);
+            return `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]}`;
+        }
+
+        const el = id => document.getElementById(id);
+        const [thnAwal, blnAwal] = PERIODE[0].mulai.split("-").map(Number);
+        const bulanPertama = thnAwal * 12 + blnAwal - 1;
+        let hariIni, bulanTampil; // bulanTampil = tahun * 12 + indeks bulan
+
+        function tampilGiliran() {
+            el("tanggal-ini").textContent = "Malam ini, " + tulisTanggal(hariIni);
+            el("nama-ini").textContent = "Pak " + petugas(hariIni);
+            el("berikutnya").replaceChildren(...[1, 2, 3].map(n => {
+                const li = document.createElement("li");
+                const tgl = document.createElement("span");
+                const nama = document.createElement("strong");
+                tgl.textContent = tulisTanggal(hariIni + n);
+                nama.textContent = "Pak " + petugas(hariIni + n);
+                li.append(tgl, nama);
+                return li;
+            }));
+        }
+
+        function tampilKalender() {
+            const thn = Math.floor(bulanTampil / 12), bln = bulanTampil % 12;
+            const awal = nomorHari(thn, bln, 1);
+            const jumlah = nomorHari(thn, bln + 1, 1) - awal;
+            const kosong = (new Date(awal * 86400000).getUTCDay() + 6) % 7; // Senin = 0
+            const pilihan = el("warga").value;
+            const tanggalPilihan = [];
+
+            el("judul-bulan").textContent = `${BULAN[bln]} ${thn}`;
+            el("unduh").textContent = `Unduh ${BULAN[bln]} ${thn} (JPG)`;
+            el("sebelum").disabled = bulanTampil <= bulanPertama;
+            el("kalender").replaceChildren();
+
+            let baris;
+            for (let i = 0; i < Math.ceil((kosong + jumlah) / 7) * 7; i++) {
+                if (i % 7 === 0) baris = el("kalender").insertRow();
+                const sel = baris.insertCell();
+                const tgl = i - kosong + 1;
+                if (tgl < 1 || tgl > jumlah) continue;
+
+                const hari = awal + tgl - 1, nama = petugas(hari);
+                const angka = document.createElement("b");
+                angka.textContent = tgl;
+                sel.append(angka, nama);
+                if (i % 7 === 6) sel.classList.add("minggu");
+                if (hari === hariIni) {
+                    sel.classList.add("hari-ini");
+                    sel.setAttribute("aria-current", "date");
+                }
+                if (pilihan && nama === pilihan) {
+                    sel.classList.add("dipilih");
+                    tanggalPilihan.push(tgl);
+                }
+            }
+
+            const ket = el("keterangan");
+            ket.hidden = !pilihan;
+            ket.textContent = tanggalPilihan.length
+                ? `Giliran Pak ${pilihan}: ${tanggalPilihan.join(", ")} ${BULAN[bln]} ${thn}`
+                : `Pak ${pilihan} tidak ada giliran di ${BULAN[bln]} ${thn}`;
+        }
+
+        // Menggambar bulan yang sedang tampil, termasuk sorotan nama yang dipilih.
+        // Hari ini sengaja tidak ditandai karena gambar dipakai sepanjang bulan.
+        function gambarBulan() {
+            const thn = Math.floor(bulanTampil / 12), bln = bulanTampil % 12;
+            const awal = nomorHari(thn, bln, 1);
+            const jumlah = nomorHari(thn, bln + 1, 1) - awal;
+            const kosong = (new Date(awal * 86400000).getUTCDay() + 6) % 7;
+            const jmlBaris = Math.ceil((kosong + jumlah) / 7);
+            const pilihan = el("warga").value;
+
+            const tepi = 40, lebarSel = 220, tinggiSel = 150, atas = 190, tinggiHari = 60;
+            const isi = atas + tinggiHari;
+            const kanvas = document.createElement("canvas");
+            kanvas.width = tepi * 2 + lebarSel * 7;
+            kanvas.height = isi + tinggiSel * jmlBaris + tepi;
+            const c = kanvas.getContext("2d");
+            const tulis = (teks, x, y, font, warna) => {
+                c.font = font + " Arial, Helvetica, sans-serif";
+                c.fillStyle = warna;
+                c.fillText(teks, x, y);
+            };
+
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillStyle = "#f5f5dc";
+            c.fillRect(0, 0, kanvas.width, kanvas.height);
+            tulis("Jadwal Tutup Portal Jl Batas 1", kanvas.width / 2, 70, "bold 56px", "#2b211b");
+            tulis(`${BULAN[bln]} ${thn}`, kanvas.width / 2, 138, "44px", "#2b211b");
+            c.fillStyle = "#6a402d";
+            c.fillRect(tepi, atas, lebarSel * 7, tinggiHari);
+
+            c.strokeStyle = "#8a7c62";
+            c.lineWidth = 2;
+            for (let i = 0; i < jmlBaris * 7; i++) {
+                const kolom = i % 7;
+                const x = tepi + kolom * lebarSel, y = isi + Math.floor(i / 7) * tinggiSel;
+                const tengah = x + lebarSel / 2;
+                if (i < 7) tulis(HARI[(i + 1) % 7], tengah, atas + tinggiHari / 2, "bold 30px", "#ffffff");
+
+                const tgl = i - kosong + 1;
+                const ada = tgl >= 1 && tgl <= jumlah;
+                const nama = ada ? petugas(awal + tgl - 1) : "";
+                c.fillStyle = pilihan && nama === pilihan ? "#ffd75e" : "#fffef6";
+                c.fillRect(x, y, lebarSel, tinggiSel);
+                c.strokeRect(x, y, lebarSel, tinggiSel);
+                if (!ada) continue;
+                tulis(tgl, tengah, y + 48, "bold 44px", kolom === 6 ? "#b3261e" : "#2b211b");
+                tulis("Pak " + nama, tengah, y + 104, "34px", "#2b211b");
+            }
+            return kanvas;
+        }
+
+        function unduhJpg() {
+            const namaFile = `jadwal_${Math.floor(bulanTampil / 12)}_${String(bulanTampil % 12 + 1).padStart(2, "0")}.jpg`;
+            gambarBulan().toBlob(blob => {
+                if (!blob) return alert("Gambar gagal dibuat. Silakan screenshot kalendernya.");
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = namaFile;
+                document.body.append(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            }, "image/jpeg", 0.92);
+        }
+
+        // Dipanggil saat halaman dibuka, dan saat dibuka kembali di hari yang berbeda.
+        function segarkan() {
+            const d = new Date();
+            const baru = nomorHari(d.getFullYear(), d.getMonth(), d.getDate());
+            if (baru === hariIni) return;
+            hariIni = baru;
+            bulanTampil = Math.max(bulanPertama, d.getFullYear() * 12 + d.getMonth());
+            tampilGiliran();
+            tampilKalender();
+        }
+
+        [...new Set(PERIODE.at(-1).nama)].sort().forEach(nama =>
+            el("warga").add(new Option("Pak " + nama, nama)));
+        el("warga").addEventListener("change", tampilKalender);
+        el("sebelum").addEventListener("click", () => { bulanTampil--; tampilKalender(); });
+        el("sesudah").addEventListener("click", () => { bulanTampil++; tampilKalender(); });
+        el("unduh").addEventListener("click", unduhJpg);
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) segarkan(); });
+        segarkan();
     </script>
 
 </body>
