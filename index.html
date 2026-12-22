@@ -57,6 +57,9 @@
         }
         select { flex: 1; min-width: 0; padding: 0 10px; font-size: 16px; }
         button { width: 44px; font-size: 22px; cursor: pointer; }
+        .aturan { padding: 14px 16px; line-height: 1.45; }
+        .aturan h2 { font-size: 18px; margin-bottom: 6px; }
+        .aturan p + p { margin-top: 6px; }
         .unduh { display: block; width: 100%; margin-bottom: 12px; padding: 0 12px; font-size: 16px; }
         button:disabled { opacity: .3; cursor: default; }
         :focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
@@ -125,6 +128,12 @@
         <p class="keterangan" id="keterangan" aria-live="polite"></p>
     </section>
 
+    <section class="aturan">
+        <h2>Aturan tutup portal</h2>
+        <p>Portal ditutup pukul <strong>20:30</strong> setiap malam.</p>
+        <p>Jika ada keperluan (misalnya tamu) atau berhalangan menutup portal sesuai jadwal, mohon konfirmasi ke grup WhatsApp.</p>
+    </section>
+
     <button type="button" class="unduh" id="unduh"></button>
 
     <noscript>Aktifkan JavaScript di browser untuk melihat jadwal.</noscript>
@@ -172,7 +181,7 @@
         let hariIni, bulanTampil; // bulanTampil = tahun * 12 + indeks bulan
 
         function tampilGiliran() {
-            el("tanggal-ini").textContent = "Malam ini, " + tulisTanggal(hariIni);
+            el("tanggal-ini").textContent = "Malam ini, " + tulisTanggal(hariIni) + ", pukul 20:30";
             el("nama-ini").textContent = "Pak " + petugas(hariIni);
             el("berikutnya").replaceChildren(...[1, 2, 3].map(n => {
                 const li = document.createElement("li");
@@ -237,11 +246,11 @@
             const jmlBaris = Math.ceil((kosong + jumlah) / 7);
             const pilihan = el("warga").value;
 
-            const tepi = 40, lebarSel = 220, tinggiSel = 150, atas = 190, tinggiHari = 60;
+            const tepi = 40, lebarSel = 220, tinggiSel = 150, atas = 190, tinggiHari = 60, tinggiAturan = 130;
             const isi = atas + tinggiHari;
             const kanvas = document.createElement("canvas");
             kanvas.width = tepi * 2 + lebarSel * 7;
-            kanvas.height = isi + tinggiSel * jmlBaris + tepi;
+            kanvas.height = isi + tinggiSel * jmlBaris + tinggiAturan;
             const c = kanvas.getContext("2d");
             const tulis = (teks, x, y, font, warna) => {
                 c.font = font + " Arial, Helvetica, sans-serif";
@@ -276,6 +285,10 @@
                 tulis(tgl, tengah, y + 48, "bold 44px", kolom === 6 ? "#b3261e" : "#2b211b");
                 tulis("Pak " + nama, tengah, y + 104, "34px", "#2b211b");
             }
+            const bawah = isi + tinggiSel * jmlBaris;
+            tulis("Portal ditutup pukul 20:30 setiap malam.", kanvas.width / 2, bawah + 42, "bold 32px", "#2b211b");
+            tulis("Jika ada keperluan (misalnya tamu) atau berhalangan sesuai jadwal, mohon konfirmasi ke grup WhatsApp.",
+                kanvas.width / 2, bawah + 88, "28px", "#2b211b");
             return kanvas;
         }
 
